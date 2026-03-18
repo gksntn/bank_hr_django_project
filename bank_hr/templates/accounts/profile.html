@@ -1,0 +1,27 @@
+{% extends "base/base.html" %}
+{% block title %}Profilim — FinansBank{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <h3 class="mb-4" style="font-family:'Playfair Display',serif;">Profil Bilgileri</h3>
+      <div class="card p-4 shadow-sm">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-gold mt-4 px-4">Kaydet</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

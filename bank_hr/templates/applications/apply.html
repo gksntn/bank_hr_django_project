@@ -1,0 +1,96 @@
+{% extends "base/base.html" %}
+{% block title %}Başvur: {{ job.title }} — FinansBank{% endblock %}
+
+{% block content %}
+<div class="hero-section py-4">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.3);">
+        <li class="breadcrumb-item"><a href="{% url 'jobs:list' %}" class="text-white-50">İlanlar</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'jobs:detail' job.pk %}" class="text-white-50">{{ job.title }}</a></li>
+        <li class="breadcrumb-item active text-white">Başvur</li>
+      </ol>
+    </nav>
+    <h1 style="font-family:'Playfair Display',serif;">Başvuru Formu</h1>
+    <p class="text-white-50">{{ job.title }} — {{ job.department }} — {{ job.location }}</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card p-4 shadow-sm">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <h5 class="mb-3" style="color:var(--gold);">Kişisel Bilgiler</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-500">Ad Soyad</label>
+              <input type="text" class="form-control" value="{{ user.get_full_name }}" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">E-posta</label>
+              <input type="email" class="form-control" value="{{ user.email }}" disabled>
+            </div>
+          </div>
+
+          <h5 class="mb-3" style="color:var(--gold);">Eğitim & Deneyim</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-500">{{ form.education_level.label }}</label>
+              {{ form.education_level }}
+              {% if form.education_level.errors %}<div class="text-danger small">{{ form.education_level.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-500">{{ form.university.label }}</label>
+              {{ form.university }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-500">{{ form.graduation_year.label }}</label>
+              {{ form.graduation_year }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-500">{{ form.years_of_experience.label }}</label>
+              {{ form.years_of_experience }}
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-500">{{ form.current_company.label }}</label>
+              {{ form.current_company }}
+            </div>
+          </div>
+
+          <h5 class="mb-3" style="color:var(--gold);">Belge & Linkler</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-12">
+              <label class="form-label fw-500">{{ form.resume.label }} <span class="text-danger">*</span></label>
+              {{ form.resume }}
+              {% if form.resume.errors %}<div class="text-danger small">{{ form.resume.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ form.linkedin_url.label }}</label>
+              {{ form.linkedin_url }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ form.portfolio_url.label }}</label>
+              {{ form.portfolio_url }}
+            </div>
+          </div>
+
+          <h5 class="mb-3" style="color:var(--gold);">Ön Yazı</h5>
+          <div class="mb-4">
+            <label class="form-label fw-500">{{ form.cover_letter.label }} <span class="text-danger">*</span></label>
+            {{ form.cover_letter }}
+            {% if form.cover_letter.errors %}<div class="text-danger small">{{ form.cover_letter.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gold px-5">Başvuruyu Gönder</button>
+            <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-outline-secondary">İptal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

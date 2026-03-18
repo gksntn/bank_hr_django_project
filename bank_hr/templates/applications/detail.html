@@ -1,0 +1,42 @@
+{% extends "base/base.html" %}
+{% block title %}Başvuru Detayı — FinansBank{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <a href="{% url 'applications:my_applications' %}" class="text-muted small d-block mb-3"><i class="bi bi-arrow-left me-1"></i>Başvurularıma Dön</a>
+
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h4 style="font-family:'Playfair Display',serif;">{{ application.job.title }}</h4>
+            <p class="text-muted mb-0">{{ application.job.department }} — {{ application.job.location }}</p>
+          </div>
+          <span class="badge bg-{{ application.status_color }} fs-6">{{ application.get_status_display }}</span>
+        </div>
+      </div>
+
+      {% if application.interview_date %}
+      <div class="card p-4 mb-4 border-success">
+        <h5 class="text-success"><i class="bi bi-calendar-check me-2"></i>Mülakat Randevusu</h5>
+        <p class="mb-0 fs-5">{{ application.interview_date|date:"d MMMM Y, H:i" }}</p>
+      </div>
+      {% endif %}
+
+      <div class="card p-4 mb-4">
+        <h5 class="mb-3" style="color:var(--gold);">Başvuru Bilgileri</h5>
+        <div class="row g-2">
+          <div class="col-md-4"><small class="text-muted">Eğitim</small><p>{{ application.get_education_level_display }}</p></div>
+          <div class="col-md-4"><small class="text-muted">Deneyim</small><p>{{ application.years_of_experience }} yıl</p></div>
+          <div class="col-md-4"><small class="text-muted">Başvuru Tarihi</small><p>{{ application.created_at|date:"d M Y" }}</p></div>
+        </div>
+        <div class="mt-2">
+          <small class="text-muted d-block mb-1">Ön Yazı</small>
+          <p style="white-space:pre-line;background:#f8f9fa;padding:1rem;border-radius:8px;line-height:1.7;">{{ application.cover_letter }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

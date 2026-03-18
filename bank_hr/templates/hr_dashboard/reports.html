@@ -1,0 +1,111 @@
+{% extends "base/base.html" %}
+{% block title %}Raporlar — İK Paneli{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h3 class="mb-4" style="font-family:'Playfair Display',serif;">İK Raporları & Analizler</h3>
+
+  <!-- Summary Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card shadow-sm text-center">
+        <p class="text-muted small mb-1">Toplam Aday</p>
+        <h2 class="fw-bold" style="color:var(--gold);">{{ total_applicants }}</h2>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card shadow-sm text-center" style="border-left-color:#198754;">
+        <p class="text-muted small mb-1">İşe Alınan</p>
+        <h2 class="fw-bold text-success">{{ hired }}</h2>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card shadow-sm text-center" style="border-left-color:#0d6efd;">
+        <p class="text-muted small mb-1">Aktif İlanlar</p>
+        <h2 class="fw-bold text-primary">{{ active_jobs }}</h2>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card shadow-sm text-center" style="border-left-color:#6c757d;">
+        <p class="text-muted small mb-1">Toplam İlan</p>
+        <h2 class="fw-bold text-secondary">{{ total_jobs }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Status Breakdown -->
+    <div class="col-md-5">
+      <div class="card p-4">
+        <h5 class="mb-3">Duruma Göre Dağılım</h5>
+        {% for item in status_data %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small mb-1">
+            <span>
+              {% if item.status == 'pending' %}Beklemede
+              {% elif item.status == 'reviewing' %}İnceleniyor
+              {% elif item.status == 'interview' %}Mülakata Davet
+              {% elif item.status == 'offer' %}Teklif Yapıldı
+              {% elif item.status == 'accepted' %}Kabul Edildi
+              {% elif item.status == 'rejected' %}Reddedildi
+              {% else %}{{ item.status }}{% endif %}
+            </span>
+            <strong>{{ item.count }}</strong>
+          </div>
+          <div class="progress" style="height:6px;">
+            <div class="progress-bar" style="width:{{ item.count }}%;background:var(--gold);"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Department Breakdown -->
+    <div class="col-md-7">
+      <div class="card p-4">
+        <h5 class="mb-3">Departmana Göre Başvurular</h5>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Departman</th><th>Toplam</th><th>Bekleyen</th><th>Kabul</th></tr></thead>
+            <tbody>
+              {% for dept in dept_data %}
+              <tr>
+                <td>{{ dept.name }}</td>
+                <td><strong>{{ dept.total }}</strong></td>
+                <td><span class="badge bg-secondary">{{ dept.pending }}</span></td>
+                <td><span class="badge bg-success">{{ dept.accepted }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Candidates -->
+    <div class="col-12">
+      <div class="card p-4">
+        <h5 class="mb-3">En Yüksek Puanlı Adaylar</h5>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead class="table-light"><tr><th>Aday</th><th>Pozisyon</th><th>Puan</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+              {% for app in top_candidates %}
+              <tr>
+                <td><strong>{{ app.applicant.get_full_name }}</strong><br><small class="text-muted">{{ app.applicant.email }}</small></td>
+                <td>{{ app.job.title }}</td>
+                <td>{% for i in "12345" %}{% if forloop.counter <= app.rating %}<i class="bi bi-star-fill text-warning"></i>{% else %}<i class="bi bi-star text-muted"></i>{% endif %}{% endfor %}</td>
+                <td><span class="badge bg-{{ app.status_color }}">{{ app.get_status_display }}</span></td>
+                <td><a href="{% url 'hr_dashboard:application_review' app.pk %}" class="btn btn-sm btn-outline-secondary">İncele</a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted">Henüz değerlendirme yapılmamış.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

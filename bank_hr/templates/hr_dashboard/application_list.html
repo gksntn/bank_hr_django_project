@@ -1,0 +1,105 @@
+{% extends "base/base.html" %}
+{% block title %}Başvurular — İK Paneli{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;">Tüm Başvurular</h3>
+      <p class="text-muted mb-0">{{ total }} başvuru listeleniyor</p>
+    </div>
+    <a href="{% url 'hr_dashboard:dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Panele Dön</a>
+  </div>
+
+  <!-- Filters -->
+  <div class="card p-3 mb-4">
+    <form method="get" class="row g-2">
+      <div class="col-md-3">
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="Ad, soyad veya pozisyon..." value="{{ query }}">
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">Tüm Durumlar</option>
+          {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="department" class="form-select form-select-sm">
+          <option value="">Tüm Departmanlar</option>
+          {% for dept in departments %}
+          <option value="{{ dept.pk }}" {% if dept_filter == dept.pk|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="rating" class="form-select form-select-sm">
+          <option value="">Tüm Puanlar</option>
+          {% for i in "12345" %}
+          <option value="{{ i }}" {% if rating_filter == i %}selected{% endif %}>{{ i }} Yıldız</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-gold btn-sm px-3"><i class="bi bi-search"></i></button>
+        <a href="{% url 'hr_dashboard:application_list' %}" class="btn btn-outline-secondary btn-sm">Temizle</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Aday</th>
+            <th>Pozisyon</th>
+            <th>Departman</th>
+            <th>Puan</th>
+            <th>Sorumlu İK</th>
+            <th>Başvuru Tarihi</th>
+            <th>Durum</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+          <tr>
+            <td>
+              <strong>{{ app.applicant.get_full_name }}</strong><br>
+              <small class="text-muted">{{ app.applicant.email }}</small>
+            </td>
+            <td>{{ app.job.title }}</td>
+            <td><small>{{ app.job.department }}</small></td>
+            <td>
+              {% if app.rating %}
+              {% for i in "12345" %}{% if forloop.counter <= app.rating %}<i class="bi bi-star-fill text-warning" style="font-size:.7rem;"></i>{% endif %}{% endfor %}
+              {% else %}<span class="text-muted small">—</span>{% endif %}
+            </td>
+            <td><small>{{ app.assigned_to.get_full_name|default:"—" }}</small></td>
+            <td><small>{{ app.created_at|date:"d M Y" }}</small></td>
+            <td><span class="badge bg-{{ app.status_color }}">{{ app.get_status_display }}</span></td>
+            <td><a href="{% url 'hr_dashboard:application_review' app.pk %}" class="btn btn-sm btn-outline-secondary">İncele</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-5">Başvuru bulunamadı.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Pagination -->
+    {% if applications.has_other_pages %}
+    <div class="card-footer">
+      <nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+        {% if applications.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ applications.previous_page_number }}">‹</a></li>{% endif %}
+        {% for num in applications.paginator.page_range %}
+        <li class="page-item {% if applications.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% endfor %}
+        {% if applications.has_next %}<li class="page-item"><a class="page-link" href="?page={{ applications.next_page_number }}">›</a></li>{% endif %}
+      </ul></nav>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

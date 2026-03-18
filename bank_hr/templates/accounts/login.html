@@ -1,0 +1,35 @@
+{% extends "base/base.html" %}
+{% block title %}Giriş Yap — FinansBank{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center" style="background:var(--navy);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="text-center mb-4">
+          <h2 style="font-family:'Playfair Display',serif;color:var(--gold);">FinansBank</h2>
+          <p class="text-white-50">İnsan Kaynakları Portalı</p>
+        </div>
+        <div class="card p-4 shadow">
+          <h4 class="mb-4 text-center">Giriş Yap</h4>
+          <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label fw-500">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-gold w-100 mt-2">Giriş Yap</button>
+          </form>
+          <hr>
+          <p class="text-center text-muted small mb-0">Hesabınız yok mu? <a href="{% url 'accounts:register' %}" style="color:var(--gold);">Kayıt Olun</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

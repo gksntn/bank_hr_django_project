@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy",
+    "ms-python.pylint",
+    "batisteo.vscode-django",
+    "wholroyd.jinja",
+    "formulahendry.auto-close-tag",
+    "esbenp.prettier-vscode",
+    "pkief.material-icon-theme"
+  ]
+}
